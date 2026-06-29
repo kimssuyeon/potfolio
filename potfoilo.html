@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="potfoilo.css">
+</head>
+<body>
+
+<div class="viewport">
+    <section class="main">
+
+        <img src="img/bg-img.png" class="bg-img">
+
+        <header class="header fade other-text">
+            <div class="logo">PORTFOLIO</div>
+
+            <nav class="nav">
+                <a href="#">WORKS</a>
+                <a href="#">ABOUT</a>
+                <a href="#">CONTACT</a>
+            </nav>
+        </header>
+
+        <div class="title-wrap">
+            <h1 class="main-title">
+                <span class="fade title-line">Turn the</span><br>
+                <span class="fade title-line">record, explore</span><br>
+                <span class="fade title-line">my work.</span>
+            </h1>
+
+            <p class="desc fade desc-text">
+                Interaction Design · Branding<br>
+                UI/UX · Editorial Design
+            </p>
+        </div>
+
+        <div class="scroll-text fade other-text">
+            Scroll to<br>
+            explore
+        </div>
+
+        <div class="drag-text fade other-text">
+            Drag the tonearm<br>
+            to play
+        </div>
+
+        <div class="gradient"></div>
+
+        <canvas id="dust"></canvas>
+
+        <section class="work-section">
+            <div class="work-carousel" id="carousel">
+            <div class="work-card active"><img src="img/work1.png"></div>
+            <div class="work-card"><img src="img/work2.png"></div>
+            <div class="work-card"><img src="img/work3.png"></div>
+            <div class="work-card"><img src="img/work4.png"></div>
+            <div class="work-card"><img src="img/work5.png"></div>
+  </div>
+</section>
+
+    </section>
+</div>
+
+<script>
+
+    const main = document.querySelector(".main");
+
+function resize() {
+
+    const scale = Math.min(
+        window.innerWidth / 1920,
+        window.innerHeight / 1080
+    );
+
+    main.style.transform = `scale(${scale})`;
+}
+
+resize();
+
+window.addEventListener("resize", resize);
+
+window.addEventListener("load", () => {
+
+    const titleLines = document.querySelectorAll(".title-line");
+    const descText = document.querySelector(".desc-text");
+    const otherTexts = document.querySelectorAll(".other-text");
+
+    titleLines.forEach((line,index)=>{
+
+        setTimeout(()=>{
+            line.classList.add("show");
+        },index*500);
+
+    });
+
+    setTimeout(()=>{
+        descText.classList.add("show");
+    },1800);
+
+    setTimeout(()=>{
+        otherTexts.forEach(item=>{
+            item.classList.add("show");
+        });
+    },2600);
+
+});
+
+
+
+const canvas = document.getElementById("dust");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const particles = [];
+const lightX = canvas.width / 2;
+const lightY = 160;
+
+for (let i = 0; i < 140; i++) {
+  particles.push({
+    x: lightX + (Math.random() - 0.5) * 1920,
+    y: lightY + Math.random() * 520,
+
+    r: Math.random() * 1.8 + 0.3,
+    alpha: Math.random() * 0.45 + 0.1,
+
+    vx: (Math.random() - 0.5) * 0.25,
+    vy: (Math.random() - 0.5) * 0.18,
+
+    angle: Math.random() * Math.PI * 2,
+    wave: Math.random() * 0.4 + 0.1
+  });
+}
+
+function animate() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  particles.forEach(p => {
+    p.angle += 0.015;
+
+    p.x += p.vx + Math.sin(p.angle) * p.wave * 0.15;
+    p.y += p.vy + Math.cos(p.angle) * p.wave * 0.12;
+
+    ctx.beginPath();
+    ctx.fillStyle = `rgba(255, 240, 210, ${p.alpha})`;
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (
+      p.x < lightX - 500 ||
+      p.x > lightX + 500 ||
+      p.y < lightY - 80 ||
+      p.y > lightY + 600
+    ) {
+      p.x = lightX + (Math.random() - 0.5) * 800;
+      p.y = lightY + Math.random() * 520;
+      p.vx = (Math.random() - 0.5) * 0.25;
+      p.vy = (Math.random() - 0.5) * 0.18;
+    }
+  });
+
+  requestAnimationFrame(animate);
+}
+
+animate();
+
+
+const cards = document.querySelectorAll(".work-card");
+let current = 0;
+
+function updateCards(){
+  cards.forEach((card, index) => {
+    const offset = index - current;
+
+    card.classList.remove("active");
+
+    let x = offset * 230;
+    let y = Math.abs(offset) * 45;
+    let rotate = offset * 8;
+    let scale = 1;
+
+    card.style.zIndex = 5 - Math.abs(offset);
+
+    if(offset === 0){
+      card.classList.add("active");
+      x = 0;
+      y = 0;
+      rotate = 0;
+      scale = 1;
+    }
+
+    card.style.transform = `
+      translateX(${x}px)
+      translateY(${y}px)
+      rotate(${rotate}deg)
+      scale(${scale})
+    `;
+  });
+}
+
+updateCards();
+
+let startX = 0;
+let isDragging = false;
+
+const carousel = document.getElementById("carousel");
+
+carousel.addEventListener("mousedown", e => {
+  isDragging = true;
+  startX = e.clientX;
+  carousel.style.cursor = "grabbing";
+});
+
+window.addEventListener("mouseup", e => {
+  if(!isDragging) return;
+
+  const diff = e.clientX - startX;
+
+  if(diff < -50){
+    current = (current + 1) % cards.length;
+  }
+
+  if(diff > 50){
+    current = (current - 1 + cards.length) % cards.length;
+  }
+
+  updateCards();
+
+  isDragging = false;
+  carousel.style.cursor = "grab";
+});
+
+const workSection = document.querySelector(".work-section");
+let workOpened = false;
+
+window.addEventListener("wheel", (e) => {
+  if (e.deltaY > 0 && !workOpened) {
+    workOpened = true;
+
+    workSection.classList.add("show");
+
+    document.querySelector(".scroll-text").classList.remove("show");
+    document.querySelector(".drag-text").classList.remove("show");
+  }
+});
+</script>
+
+</body>
+</html>
